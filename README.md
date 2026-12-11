@@ -61,6 +61,9 @@ curl -X POST http://localhost:8000/query/ \
 ```bash
 # Ingest an entire directory of PDFs
 python scripts/batch_ingest.py /path/to/pdfs/ --url http://localhost:8000
+
+# Include PDFs in nested directories
+python scripts/batch_ingest.py /path/to/pdfs/ --url http://localhost:8000 --recursive
 ```
 
 ## Dashboard

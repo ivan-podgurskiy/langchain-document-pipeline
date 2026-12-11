@@ -10,6 +10,20 @@ from src.ingestion.pdf_loader import DocumentContent, PageContent
 
 # Section headers common in medical/clinical documentation
 HEALTHCARE_SEPARATORS = [
+    # Markdown sections take precedence over generic paragraph boundaries.
+    "\n\n## ",
+    "\n\n# ",
+    "\n\n**ASSESSMENT**",
+    "\n\n**PLAN**",
+    "\n\n**HPI**",
+    "\n\n**IMPRESSION**",
+    "\n\n**DIAGNOSIS**",
+    "\n\n**PROCEDURE**",
+    "\n\n**MEDICATIONS**",
+    "\n\n**ALLERGIES**",
+    "\n\n**VITAL SIGNS**",
+    "\n\n**LAB RESULTS**",
+    "\n\n**IMAGING**",
     # Major clinical note sections
     "\nASSESSMENT AND PLAN\n",
     "\nASSESSMENT:\n",
