@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from src.ingestion.pdf_loader import DocumentContent, PageContent
 from src.ingestion.splitter import MIN_PAGE_CHARS, build_splitter, split_document, split_page
 
@@ -42,3 +44,30 @@ def test_split_page_preserves_chunk_index_offset() -> None:
     chunks = split_page(page, splitter, start_index=5)
     assert chunks[0].chunk_index == 5
     assert chunks[-1].chunk_index == 5 + len(chunks) - 1
+
+
+@pytest.mark.parametrize(
+    "heading",
+    [
+        "## Section",
+        "# Section",
+        "**ASSESSMENT**",
+        "**PLAN**",
+        "**HPI**",
+        "**IMPRESSION**",
+        "**DIAGNOSIS**",
+        "**PROCEDURE**",
+        "**MEDICATIONS**",
+        "**ALLERGIES**",
+        "**VITAL SIGNS**",
+        "**LAB RESULTS**",
+        "**IMAGING**",
+    ],
+)
+def test_markdown_section_stays_separate_from_previous_section(heading):
+    previous = "Prior section. " * 3
+    section = heading + "\n" + "Finding. " * 2 + "\n\n" + "More findings. " * 5
+    text = previous + "\n\n" + section
+    splitter = build_splitter(chunk_size=120, chunk_overlap=0)
+
+    assert splitter.split_text(text) == [previous.strip(), section.strip()]

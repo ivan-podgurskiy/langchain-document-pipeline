@@ -54,6 +54,7 @@ async def run_batch(
     directory: Path,
     base_url: str,
     concurrency: int = 3,
+    recursive: bool = False,
 ) -> dict:
     """Ingest all PDF files in a directory with controlled concurrency.
 
@@ -61,11 +62,12 @@ async def run_batch(
         directory: Directory to scan for PDF files.
         base_url: Base URL of the running FastAPI service.
         concurrency: Maximum number of simultaneous ingest requests.
+        recursive: Include PDFs in nested directories when True.
 
     Returns:
         Summary dict with counts of done, skipped, and failed files.
     """
-    pdf_files = sorted(directory.glob("*.pdf"))
+    pdf_files = sorted(directory.glob("**/*.pdf" if recursive else "*.pdf"))
     if not pdf_files:
         print(f"No PDF files found in: {directory}")
         return {"total": 0, "done": 0, "skipped": 0, "failed": 0}
@@ -98,13 +100,16 @@ def main() -> None:
     parser.add_argument("directory", type=Path, help="Directory containing PDF files")
     parser.add_argument("--url", default="http://localhost:8000", help="FastAPI service base URL")
     parser.add_argument("--concurrency", type=int, default=3, help="Max simultaneous uploads")
+    parser.add_argument("--recursive", action="store_true", help="Include PDFs in subdirectories")
     args = parser.parse_args()
 
     if not args.directory.is_dir():
         print(f"Error: not a directory: {args.directory}", file=sys.stderr)
         sys.exit(1)
 
-    results = asyncio.run(run_batch(args.directory, args.url, args.concurrency))
+    results = asyncio.run(
+        run_batch(args.directory, args.url, args.concurrency, recursive=args.recursive)
+    )
 
     print("\nBatch ingestion complete:")
     print(f"  Total:   {results['total']}")
